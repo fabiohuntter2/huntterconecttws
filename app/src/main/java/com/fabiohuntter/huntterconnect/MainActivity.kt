@@ -15,6 +15,7 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
@@ -30,6 +31,11 @@ class MainActivity : Activity() {
     private var scanner: BluetoothLeScanner? = null
     private val found = linkedMapOf<String, ScanResult>()
 
+    private val navy = Color.rgb(8, 13, 27)
+    private val panel = Color.rgb(20, 31, 52)
+    private val blue = Color.rgb(73, 168, 255)
+    private val muted = Color.rgb(174, 190, 213)
+
     private val scanCallback = object : ScanCallback() {
         override fun onScanResult(callbackType: Int, result: ScanResult) {
             runOnUiThread {
@@ -38,63 +44,96 @@ class MainActivity : Activity() {
             }
         }
         override fun onScanFailed(errorCode: Int) {
-            runOnUiThread { status.text = "A busca falhou (código $errorCode). Tente novamente." }
+            runOnUiThread { status.text = "Busca não concluída (código $errorCode). Tente novamente." }
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.rgb(8, 13, 27)
-        window.navigationBarColor = Color.rgb(8, 13, 27)
+        window.statusBarColor = navy
+        window.navigationBarColor = navy
         buildScreen()
         refreshBluetoothStatus()
     }
 
     private fun buildScreen() {
-        val page = ScrollView(this).apply { setBackgroundColor(Color.rgb(8, 13, 27)) }
+        val page = ScrollView(this).apply { setBackgroundColor(navy) }
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(24), dp(20), dp(28))
-            setBackgroundColor(Color.rgb(8, 13, 27))
+            setPadding(dp(18), dp(24), dp(18), dp(30))
+            setBackgroundColor(navy)
         }
         page.addView(root)
-        root.addView(label("HUNTTER CONNECT", 27, Color.WHITE, true))
-        root.addView(label("UNIVERSAL DEVICE & COMMUNICATION HUB", 11, Color.rgb(73, 168, 255), true).apply { setPadding(0, dp(3), 0, dp(22)) })
+        root.addView(label("HUNTTER", 13, blue, true))
+        root.addView(label("CONNECT", 30, Color.WHITE, true))
+        root.addView(label("CENTRAL INTELIGENTE DE CONEXÕES", 10, muted, true).apply { setPadding(0, dp(2), 0, dp(20)) })
+
         root.addView(card {
-            addView(label("CENTRAL MOBILE", 11, Color.rgb(91, 220, 176), true))
-            addView(label("Controle seus dispositivos em um só lugar.", 15, Color.WHITE, true).apply { setPadding(0, dp(8), 0, dp(4)) })
-            status = label("Verificando Bluetooth…", 13, Color.LTGRAY, false)
+            addView(label("PAINEL DO SISTEMA", 11, Color.rgb(91, 220, 176), true))
+            addView(label("Tudo conectado. Tudo organizado.", 18, Color.WHITE, true).apply { setPadding(0, dp(7), 0, dp(5)) })
+            status = label("Verificando Bluetooth…", 12, muted, false)
             addView(status)
         })
-        root.addView(label("MÓDULOS", 17, Color.WHITE, true).apply { setPadding(0, dp(22), 0, dp(10)) })
+
+        section("CONEXÕES")
         root.addView(card {
-            addView(label("BLUETOOTH & TWS", 15, Color.rgb(73, 168, 255), true))
-            addView(label("Dispositivos pareados e anúncios Bluetooth LE próximos.", 13, Color.LTGRAY, false).apply { setPadding(0, dp(7), 0, dp(12)) })
-            addView(Button(this@MainActivity).apply { text = "PROCURAR DISPOSITIVOS"; isAllCaps = false; setOnClickListener { beginScan() } }, matchWrap())
-            addView(Button(this@MainActivity).apply { text = "VER DISPOSITIVOS PAREADOS"; isAllCaps = false; setOnClickListener { showPairedDevices() } }, matchWrap().apply { topMargin = dp(8) })
-            addView(Button(this@MainActivity).apply { text = "CONTROLAR SAÍDA DE ÁUDIO"; isAllCaps = false; setOnClickListener { openMediaOutput() } }, matchWrap().apply { topMargin = dp(8) })
-            addView(label("Use o painel de mídia do Samsung para selecionar duas caixas no Dual Audio. A disponibilidade depende do Android e do aparelho.", 11, Color.LTGRAY, false).apply { setPadding(0, dp(8), 0, 0) })
+            addView(label("BLUETOOTH & TWS", 16, blue, true))
+            addView(label("Localize dispositivos próximos, consulte os pareados e abra os controles de áudio do celular.", 12, muted, false).apply { setPadding(0, dp(7), 0, dp(12)) })
+            actionButton("PROCURAR DISPOSITIVOS") { beginScan() }
+            actionButton("DISPOSITIVOS PAREADOS") { showPairedDevices() }
+            actionButton("SAÍDA DE ÁUDIO / DUAL AUDIO") { openMediaOutput() }
         })
-        root.addView(label("DISPOSITIVOS ENCONTRADOS", 16, Color.WHITE, true).apply { setPadding(0, dp(22), 0, dp(10)) })
+        section("FERRAMENTAS")
+        root.addView(card {
+            addView(label("AUTOMAÇÕES", 16, Color.rgb(91, 220, 176), true))
+            addView(label("Atalhos rápidos para preparar o celular para suas tarefas. As ações respeitam as permissões e os controles do Android.", 12, muted, false).apply { setPadding(0, dp(7), 0, dp(12)) })
+            actionButton("ABRIR BLUETOOTH") { openSetting(Settings.ACTION_BLUETOOTH_SETTINGS, "Bluetooth") }
+            actionButton("ABRIR WI-FI") { openSetting(Settings.ACTION_WIFI_SETTINGS, "Wi-Fi") }
+            actionButton("ABRIR CONFIGURAÇÕES DO SISTEMA") { openSetting(Settings.ACTION_SETTINGS, "Configurações") }
+        })
+        root.addView(card {
+            addView(label("REDE & WI-FI", 16, blue, true))
+            addView(label("Acesse as configurações de rede do Android para escolher uma rede e gerenciar conexões.", 12, muted, false).apply { setPadding(0, dp(7), 0, dp(12)) })
+            actionButton("GERENCIAR REDE") { openSetting(Settings.ACTION_WIRELESS_SETTINGS, "Rede e conexões") }
+        })
+        root.addView(card {
+            addView(label("MIDI & MÚSICA", 16, blue, true))
+            addView(label("Área preparada para ferramentas MIDI. O controle e a comunicação MIDI ainda não estão implementados nesta versão.", 12, muted, false).apply { setPadding(0, dp(7), 0, dp(12)) })
+            actionButton("ABRIR APLICATIVOS DE MÚSICA") { openMusicApps() }
+        })
+        root.addView(card {
+            addView(label("OBS STUDIO", 16, blue, true))
+            addView(label("A integração com o OBS no computador será feita por rede. Nesta versão, o módulo está em preparação.", 12, muted, false).apply { setPadding(0, dp(7), 0, dp(12)) })
+            actionButton("VER OPÇÕES DE CONEXÃO") { toast("A integração OBS será habilitada em uma próxima etapa.") }
+        })
+        root.addView(card {
+            addView(label("USB & HARDWARE", 16, blue, true))
+            addView(label("Conexão USB depende do acessório e das permissões específicas do Android. O gerenciamento ainda está em desenvolvimento.", 12, muted, false).apply { setPadding(0, dp(7), 0, dp(12)) })
+            actionButton("CONSULTAR CONEXÕES") { openSetting(Settings.ACTION_SETTINGS, "Configurações do Android") }
+        })
+
+        section("DISPOSITIVOS ENCONTRADOS")
         results = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(results, matchWrap())
-        root.addView(label("PRÓXIMOS MÓDULOS", 16, Color.WHITE, true).apply { setPadding(0, dp(22), 0, dp(10)) })
-        listOf("MIDI & MÚSICA", "OBS STUDIO — comunicação com o computador", "USB & HARDWARE", "AUTOMAÇÕES", "REDE & WI-FI").forEach { item -> root.addView(card { addView(label(item, 13, Color.rgb(185, 204, 231), true)) }) }
-        root.addView(label("HUNTTER CONNECT • Android • versão 0.1.0", 10, Color.GRAY, false).apply { setPadding(0, dp(24), 0, 0) })
+        root.addView(label("HUNTTER CONNECT  •  ANDROID  •  v0.2.0", 10, Color.GRAY, false).apply { setPadding(0, dp(22), 0, 0) })
         setContentView(page)
+    }
+
+    private fun section(title: String) {
+        root.addView(label(title, 11, muted, true).apply { setPadding(dp(2), dp(22), 0, dp(9)) })
     }
 
     private fun refreshBluetoothStatus() {
         if (!hasBluetoothPermissions()) {
-            status.text = "Autorize o acesso ao Bluetooth para consultar os dispositivos."
+            status.text = "Permita o acesso ao Bluetooth para consultar seus dispositivos."
             return
         }
         try {
             val adapter = bluetoothAdapter()
             status.text = when {
-                adapter == null -> "Este celular não disponibiliza Bluetooth."
-                !adapter.isEnabled -> "Bluetooth desligado. Ative-o nas configurações do celular."
-                else -> "Bluetooth ligado • pronto para procurar dispositivos."
+                adapter == null -> "Bluetooth não disponível neste aparelho."
+                !adapter.isEnabled -> "Bluetooth desligado • toque em Abrir Bluetooth."
+                else -> "Bluetooth ligado • central pronta para localizar dispositivos."
             }
         } catch (_: SecurityException) {
             status.text = "Aguardando autorização do Bluetooth."
@@ -106,23 +145,22 @@ class MainActivity : Activity() {
         val adapter = bluetoothAdapter()
         if (adapter == null) { toast("Bluetooth não disponível neste aparelho."); return }
         if (!adapter.isEnabled) {
-            startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS))
-            toast("Ative o Bluetooth e volte ao aplicativo.")
+            openSetting(Settings.ACTION_BLUETOOTH_SETTINGS, "Bluetooth")
             return
         }
         try {
             scanner = adapter.bluetoothLeScanner
-            if (scanner == null) { toast("A busca Bluetooth LE não está disponível."); return }
+            if (scanner == null) { toast("Busca Bluetooth LE indisponível."); return }
             found.clear()
             renderDevices()
             status.text = "Procurando dispositivos Bluetooth LE por até 12 segundos…"
             scanner?.startScan(scanCallback)
             root.postDelayed({
                 try { scanner?.stopScan(scanCallback) } catch (_: SecurityException) { }
-                if (status.text.toString().startsWith("Procurando")) status.text = "Busca finalizada. Resultados abaixo, se encontrados."
+                if (status.text.toString().startsWith("Procurando")) status.text = "Busca finalizada. Confira os resultados abaixo."
             }, 12_000)
-        } catch (_: SecurityException) { toast("Permissão Bluetooth necessária. Autorize e tente novamente.") }
-        catch (e: Exception) { toast("Não foi possível iniciar a busca: ${e.localizedMessage ?: "erro desconhecido"}") }
+        } catch (_: SecurityException) { toast("Autorize o Bluetooth e tente novamente.") }
+        catch (e: Exception) { toast("Não foi possível iniciar a busca: ${e.localizedMessage ?: "erro"}") }
     }
 
     private fun showPairedDevices() {
@@ -141,63 +179,55 @@ class MainActivity : Activity() {
 
     private fun renderDevices() {
         results.removeAllViews()
-        if (found.isEmpty()) { addEmpty("Nenhum dispositivo anunciado ainda. Tente novamente perto do aparelho."); return }
+        if (found.isEmpty()) { addEmpty("Nenhum anúncio BLE encontrado. Alguns fones não anunciam esse tipo de sinal."); return }
         found.values.sortedByDescending { it.rssi }.forEach { result ->
             val name = result.scanRecord?.deviceName ?: try { result.device.name } catch (_: SecurityException) { null } ?: "Dispositivo BLE sem nome"
             addDeviceCard(name, "Bluetooth LE • sinal ${result.rssi} dBm • ${result.device.address}")
         }
     }
+
     private fun addDeviceCard(title: String, detail: String) {
         results.addView(card {
             addView(label(title, 14, Color.WHITE, true))
-            addView(label(detail, 11, Color.LTGRAY, false).apply { setPadding(0, dp(5), 0, 0) })
+            addView(label(detail, 11, muted, false).apply { setPadding(0, dp(5), 0, 0) })
         })
     }
 
     private fun addPairedDeviceCard(title: String, detail: String) {
         results.addView(card {
             addView(label(title, 14, Color.WHITE, true))
-            addView(label(detail, 11, Color.LTGRAY, false).apply { setPadding(0, dp(5), 0, dp(8)) })
-            addView(Button(this@MainActivity).apply {
-                text = "CONECTAR / GERENCIAR"
-                isAllCaps = false
-                setOnClickListener { openBluetoothSettings() }
-            }, matchWrap())
+            addView(label(detail, 11, muted, false).apply { setPadding(0, dp(5), 0, dp(8)) })
+            actionButton("GERENCIAR NO ANDROID") { openSetting(Settings.ACTION_BLUETOOTH_SETTINGS, "Bluetooth") }
         })
     }
 
     private fun openMediaOutput() {
-        if (!hasBluetoothPermissions()) {
-            requestBluetoothPermissions()
-            return
-        }
+        if (!hasBluetoothPermissions()) { requestBluetoothPermissions(); return }
         try {
-            // O painel de saída é fornecido pelo sistema; nem toda versão/ROM disponibiliza a ação.
             startActivity(Intent("com.android.settings.panel.action.MEDIA_OUTPUT"))
-            toast("No painel de mídia, selecione as duas caixas para usar o Dual Audio.")
+            toast("No painel de mídia, escolha as saídas disponíveis. Dual Audio depende do aparelho.")
         } catch (_: Exception) {
-            try {
-                startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS))
-                toast("Este Android não abriu o painel de mídia. Use Saída de mídia no painel rápido da Samsung.")
-            } catch (_: Exception) {
-                toast("Abra o painel rápido do celular e toque em Saída de mídia.")
-            }
+            toast("Abra o painel rápido Samsung e toque em Saída de mídia para selecionar as caixas.")
+            openSetting(Settings.ACTION_BLUETOOTH_SETTINGS, "Bluetooth")
         }
     }
 
-    private fun openBluetoothSettings() {
-        if (!hasBluetoothPermissions()) {
-            requestBluetoothPermissions()
-            return
-        }
-        try {
-            startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS))
-            toast("Nas configurações, selecione o dispositivo para conectar ou desconectar.")
-        } catch (_: Exception) {
-            toast("Não foi possível abrir as configurações Bluetooth deste aparelho.")
+    private fun openSetting(action: String, name: String) {
+        try { startActivity(Intent(action)) }
+        catch (_: Exception) {
+            try { startActivity(Intent(Settings.ACTION_SETTINGS)) }
+            catch (_: Exception) { toast("Não foi possível abrir $name neste aparelho.") }
         }
     }
-    private fun addEmpty(message: String) { results.addView(card { addView(label(message, 12, Color.LTGRAY, false)) }) }
+
+    private fun openMusicApps() {
+        try {
+            val intent = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC)
+            startActivity(intent)
+        } catch (_: Exception) { toast("Nenhum aplicativo de música compatível foi encontrado.") }
+    }
+
+    private fun addEmpty(message: String) { results.addView(card { addView(label(message, 12, muted, false)) }) }
     private fun hasBluetoothPermissions() = requiredPermissions().all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
     private fun requestBluetoothPermissions() { requestPermissions(requiredPermissions(), requestCode) }
     private fun requiredPermissions(): Array<String> = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S)
@@ -209,27 +239,52 @@ class MainActivity : Activity() {
         if (requestCode == this.requestCode) {
             if (grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }) {
                 refreshBluetoothStatus()
-                toast("Permissões concedidas. Toque em Procurar dispositivos.")
+                toast("Permissões concedidas. Você já pode usar a busca Bluetooth.")
             } else toast("Sem as permissões, o Android não permite procurar dispositivos.")
         }
     }
+
     override fun onDestroy() {
         try { scanner?.stopScan(scanCallback) } catch (_: Exception) { }
         super.onDestroy()
     }
+
     private fun bluetoothAdapter(): BluetoothAdapter? = (getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager).adapter
+
     private fun label(text: String, size: Int, color: Int, bold: Boolean) = TextView(this).apply {
-        this.text = text; textSize = size.toFloat(); setTextColor(color)
+        this.text = text
+        textSize = size.toFloat()
+        setTextColor(color)
         if (bold) setTypeface(typeface, Typeface.BOLD)
     }
+
     private fun card(content: LinearLayout.() -> Unit) = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(dp(15), dp(14), dp(15), dp(14))
-        background = android.graphics.drawable.GradientDrawable().apply { setColor(Color.rgb(20, 31, 52)); cornerRadius = dp(14).toFloat() }
+        setPadding(dp(15), dp(15), dp(15), dp(15))
+        background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(panel)
+            cornerRadius = dp(16).toFloat()
+            setStroke(dp(1), Color.rgb(34, 49, 73))
+        }
         content()
         val params = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        params.bottomMargin = dp(10); layoutParams = params
+        params.bottomMargin = dp(11)
+        layoutParams = params
     }
+
+    private fun actionButton(title: String, action: () -> Unit) {
+        addButton(title, action)
+    }
+
+    private fun LinearLayout.addButton(title: String, action: () -> Unit) {
+        addView(Button(this@MainActivity).apply {
+            text = title
+            isAllCaps = false
+            setTextColor(Color.WHITE)
+            setOnClickListener { action() }
+        }, matchWrap().apply { topMargin = dp(5) })
+    }
+
     private fun matchWrap() = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
     private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
