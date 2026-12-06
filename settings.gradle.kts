@@ -5,3 +5,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "HUNTTER-CONNECT-Android"
 include(":app")
+include(":core")

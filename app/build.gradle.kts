@@ -11,8 +11,8 @@ android {
         applicationId = "com.fabiohuntter.huntterconnect"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "0.4.0"
+        versionCode = 8
+        versionName = "0.4.1"
     }
 
     // Chave FIXA de teste (debug): permite instalar uma versao por cima da outra.
@@ -35,4 +35,8 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+}
+
+dependencies {
+    implementation(project(":core"))
 }
