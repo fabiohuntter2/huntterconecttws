@@ -72,6 +72,8 @@ class MainActivity : Activity() {
             addView(label("Dispositivos pareados e anúncios Bluetooth LE próximos.", 13, Color.LTGRAY, false).apply { setPadding(0, dp(7), 0, dp(12)) })
             addView(Button(this@MainActivity).apply { text = "PROCURAR DISPOSITIVOS"; isAllCaps = false; setOnClickListener { beginScan() } }, matchWrap())
             addView(Button(this@MainActivity).apply { text = "VER DISPOSITIVOS PAREADOS"; isAllCaps = false; setOnClickListener { showPairedDevices() } }, matchWrap().apply { topMargin = dp(8) })
+            addView(Button(this@MainActivity).apply { text = "CONTROLAR SAÍDA DE ÁUDIO"; isAllCaps = false; setOnClickListener { openMediaOutput() } }, matchWrap().apply { topMargin = dp(8) })
+            addView(label("Use o painel de mídia do Samsung para selecionar duas caixas no Dual Audio. A disponibilidade depende do Android e do aparelho.", 11, Color.LTGRAY, false).apply { setPadding(0, dp(8), 0, 0) })
         })
         root.addView(label("DISPOSITIVOS ENCONTRADOS", 16, Color.WHITE, true).apply { setPadding(0, dp(22), 0, dp(10)) })
         results = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -162,6 +164,25 @@ class MainActivity : Activity() {
                 setOnClickListener { openBluetoothSettings() }
             }, matchWrap())
         })
+    }
+
+    private fun openMediaOutput() {
+        if (!hasBluetoothPermissions()) {
+            requestBluetoothPermissions()
+            return
+        }
+        try {
+            // O painel de saída é fornecido pelo sistema; nem toda versão/ROM disponibiliza a ação.
+            startActivity(Intent("com.android.settings.panel.action.MEDIA_OUTPUT"))
+            toast("No painel de mídia, selecione as duas caixas para usar o Dual Audio.")
+        } catch (_: Exception) {
+            try {
+                startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS))
+                toast("Este Android não abriu o painel de mídia. Use Saída de mídia no painel rápido da Samsung.")
+            } catch (_: Exception) {
+                toast("Abra o painel rápido do celular e toque em Saída de mídia.")
+            }
+        }
     }
 
     private fun openBluetoothSettings() {
