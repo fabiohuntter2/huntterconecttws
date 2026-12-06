@@ -83,11 +83,19 @@ class MainActivity : Activity() {
     }
 
     private fun refreshBluetoothStatus() {
-        val adapter = bluetoothAdapter()
-        status.text = when {
-            adapter == null -> "Este celular não disponibiliza Bluetooth."
-            !adapter.isEnabled -> "Bluetooth desligado. Ative-o nas configurações do celular."
-            else -> "Bluetooth ligado • pronto para procurar dispositivos."
+        if (!hasBluetoothPermissions()) {
+            status.text = "Autorize o acesso ao Bluetooth para consultar os dispositivos."
+            return
+        }
+        try {
+            val adapter = bluetoothAdapter()
+            status.text = when {
+                adapter == null -> "Este celular não disponibiliza Bluetooth."
+                !adapter.isEnabled -> "Bluetooth desligado. Ative-o nas configurações do celular."
+                else -> "Bluetooth ligado • pronto para procurar dispositivos."
+            }
+        } catch (_: SecurityException) {
+            status.text = "Aguardando autorização do Bluetooth."
         }
     }
 
@@ -123,7 +131,7 @@ class MainActivity : Activity() {
             if (devices.isEmpty()) addEmpty("Nenhum dispositivo pareado encontrado.")
             devices.forEach { device ->
                 val name = try { device.name ?: "Dispositivo sem nome" } catch (_: SecurityException) { "Dispositivo Bluetooth" }
-                addDeviceCard(name, "Pareado • ${device.address}")
+                addPairedDeviceCard(name, "Pareado • ${device.address}")
             }
             status.text = "Dispositivos pareados neste celular: ${devices.size}"
         } catch (_: SecurityException) { toast("O Android não autorizou a leitura dos dispositivos pareados.") }
@@ -142,6 +150,31 @@ class MainActivity : Activity() {
             addView(label(title, 14, Color.WHITE, true))
             addView(label(detail, 11, Color.LTGRAY, false).apply { setPadding(0, dp(5), 0, 0) })
         })
+    }
+
+    private fun addPairedDeviceCard(title: String, detail: String) {
+        results.addView(card {
+            addView(label(title, 14, Color.WHITE, true))
+            addView(label(detail, 11, Color.LTGRAY, false).apply { setPadding(0, dp(5), 0, dp(8)) })
+            addView(Button(this@MainActivity).apply {
+                text = "CONECTAR / GERENCIAR"
+                isAllCaps = false
+                setOnClickListener { openBluetoothSettings() }
+            }, matchWrap())
+        })
+    }
+
+    private fun openBluetoothSettings() {
+        if (!hasBluetoothPermissions()) {
+            requestBluetoothPermissions()
+            return
+        }
+        try {
+            startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS))
+            toast("Nas configurações, selecione o dispositivo para conectar ou desconectar.")
+        } catch (_: Exception) {
+            toast("Não foi possível abrir as configurações Bluetooth deste aparelho.")
+        }
     }
     private fun addEmpty(message: String) { results.addView(card { addView(label(message, 12, Color.LTGRAY, false)) }) }
     private fun hasBluetoothPermissions() = requiredPermissions().all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
