@@ -1,21 +1,23 @@
 # HUNTTER CONNECT — Android
 
-Aplicativo Android nativo em Kotlin para iniciar a central mobile HUNTTER CONNECT.
+Central mobile em Kotlin para atalhos e descoberta de dispositivos.
 
-## Recursos incluídos nesta versão 0.1.0
-- Interface mobile escura.
+## Versão 0.2.0
+
+### Recursos disponíveis
+- Painel mobile reorganizado com identidade visual escura.
 - Solicitação de permissões Bluetooth conforme a versão do Android.
 - Listagem de dispositivos Bluetooth já pareados.
 - Busca de anúncios Bluetooth Low Energy (BLE) próximos por até 12 segundos.
-- Exibição do nome, endereço e intensidade do sinal quando informados.
+- Abertura das configurações Bluetooth e Wi-Fi do Android.
+- Atalho para o painel de saída de áudio; em aparelhos Samsung compatíveis, o usuário pode selecionar o Dual Audio pelo painel do sistema.
+- Atalho para aplicativos de música instalados.
+- Módulo de automações com atalhos rápidos para configurações do aparelho.
 
-## Limites desta versão
-Esta é uma primeira versão de descoberta. Ela ainda não realiza pareamento, conexão de áudio A2DP, controle individual dos lados TWS ou integração com OBS, MIDI, USB, rede e automações. Muitos fones não anunciam BLE e podem não aparecer na busca; dispositivos pareados são exibidos separadamente.
+### Limites importantes
+Os atalhos abrem recursos do próprio Android; não substituem uma integração nativa. O aplicativo não força o áudio para duas caixas, não conecta diretamente todo dispositivo Bluetooth, e ainda não controla OBS Studio, MIDI ou acessórios USB. Essas integrações exigem desenvolvimento específico, permissões e testes com os equipamentos compatíveis. A busca BLE não encontra necessariamente fones que não anunciam BLE.
 
-## Compilar
-Abra esta pasta no Android Studio recente, instale Android SDK Platform 35 e sincronize o Gradle. Para gerar o APK localmente use Build > Build Bundle(s) / APK(s) > Build APK(s).
+## Compilação
+O workflow em `.github/workflows/android-apk.yml` compila o APK de depuração a cada envio para `main`. O APK fica em Actions > execução concluída > Artifacts.
 
-## Compilação automática
-O workflow em `.github/workflows/android-apk.yml` compila o APK a cada envio para `main` e permite execução manual. O arquivo APK fica disponível na seção Actions > execução concluída > Artifacts.
-
-Não há APK assinado para publicação na Play Store nesta etapa. Para distribuição pública será necessário configurar uma chave de assinatura privada e testar em aparelhos reais.
+Esta versão ainda não é uma versão assinada para publicação na Play Store. A publicação exige chave de assinatura, testes em aparelhos reais, política de privacidade e revisão dos requisitos do Google Play.
