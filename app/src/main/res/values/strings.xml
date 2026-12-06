@@ -1,0 +1,4 @@
+<resources>
+    <string name="shortcut_media_output_short">Saída de mídia</string>
+    <string name="shortcut_media_output_long">Saída de mídia / Dual Audio</string>
+</resources>

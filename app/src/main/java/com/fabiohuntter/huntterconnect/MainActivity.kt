@@ -10,7 +10,9 @@ import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanResult
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
+import android.media.MediaRouter2
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Build
@@ -24,7 +26,12 @@ import android.widget.TextView
 import android.widget.Toast
 
 class MainActivity : Activity() {
+    companion object {
+        const val ACTION_OPEN_MEDIA_OUTPUT = "com.fabiohuntter.huntterconnect.OPEN_MEDIA_OUTPUT"
+    }
+
     private val requestCode = 410
+    private var pendingMediaOutput = false
     private lateinit var root: LinearLayout
     private lateinit var status: TextView
     private lateinit var results: LinearLayout
@@ -54,6 +61,23 @@ class MainActivity : Activity() {
         window.navigationBarColor = navy
         buildScreen()
         refreshBluetoothStatus()
+        pendingMediaOutput = intent?.action == ACTION_OPEN_MEDIA_OUTPUT
+    }
+
+    // Atalho do ícone "Saída de mídia": o painel só abre com o app em primeiro plano,
+    // por isso a abertura é feita em onResume.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.action == ACTION_OPEN_MEDIA_OUTPUT) pendingMediaOutput = true
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (pendingMediaOutput) {
+            pendingMediaOutput = false
+            window.decorView.post { openMediaOutput() }
+        }
     }
 
     private fun buildScreen() {
@@ -115,7 +139,7 @@ class MainActivity : Activity() {
         section("DISPOSITIVOS ENCONTRADOS")
         results = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(results, matchWrap())
-        root.addView(label("HUNTTER CONNECT  •  ANDROID  •  v0.2.0", 10, Color.GRAY, false).apply { setPadding(0, dp(22), 0, 0) })
+        root.addView(label("HUNTTER CONNECT  •  ANDROID  •  v0.2.1", 10, Color.GRAY, false).apply { setPadding(0, dp(22), 0, 0) })
         setContentView(page)
     }
 
@@ -201,16 +225,44 @@ class MainActivity : Activity() {
         })
     }
 
+    /**
+     * Abre o painel "Saída de mídia" do sistema (no Samsung, onde se marca o Dual Audio).
+     * Mesma sequência usada pela biblioteca AndroidX (SystemOutputSwitcherDialogController):
+     * Android 14+ usa a função oficial; Android 12/13 avisa a SystemUI; Android 11 abre o painel antigo.
+     * Se nada funcionar, abre as configurações de Bluetooth.
+     */
     private fun openMediaOutput() {
-        if (!hasBluetoothPermissions()) { requestBluetoothPermissions(); return }
-        try {
-            startActivity(Intent("com.android.settings.panel.action.MEDIA_OUTPUT"))
-            toast("No painel de mídia, escolha as saídas disponíveis. Dual Audio depende do aparelho.")
-        } catch (_: Exception) {
-            toast("Abra o painel rápido Samsung e toque em Saída de mídia para selecionar as caixas.")
+        val opened = try {
+            (Build.VERSION.SDK_INT >= 34 && MediaRouter2.getInstance(this).showSystemOutputSwitcher()) ||
+                (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && sendSystemUiMediaOutputBroadcast()) ||
+                (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && startLegacyMediaOutputPanel())
+        } catch (_: Exception) { false }
+        if (!opened) {
+            toast("Este aparelho não abriu o painel Saída de mídia. Use o painel rápido > Saída de mídia.")
             openSetting(Settings.ACTION_BLUETOOTH_SETTINGS, "Bluetooth")
         }
     }
+
+    private fun sendSystemUiMediaOutputBroadcast(): Boolean {
+        val intent = Intent("com.android.systemui.action.LAUNCH_MEDIA_OUTPUT_DIALOG")
+            .setPackage("com.android.systemui")
+            .putExtra("package_name", packageName)
+        if (packageManager.queryBroadcastReceivers(intent, 0).none { isSystemApp(it.activityInfo?.applicationInfo) }) return false
+        sendBroadcast(intent)
+        return true
+    }
+
+    private fun startLegacyMediaOutputPanel(): Boolean {
+        val intent = Intent("com.android.settings.panel.action.MEDIA_OUTPUT")
+            .putExtra("com.android.settings.panel.extra.PACKAGE_NAME", packageName)
+        val target = packageManager.queryIntentActivities(intent, 0)
+            .firstOrNull { isSystemApp(it.activityInfo?.applicationInfo) } ?: return false
+        startActivity(intent.setPackage(target.activityInfo.packageName))
+        return true
+    }
+
+    private fun isSystemApp(info: ApplicationInfo?) =
+        info != null && (info.flags and (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0
 
     private fun openSetting(action: String, name: String) {
         try { startActivity(Intent(action)) }
