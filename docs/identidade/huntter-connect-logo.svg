@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" width="1600" height="560"><defs>
+    <!-- fundo: preto → azul-marinho -->
+    <radialGradient id="bg" cx="50%" cy="42%" r="70%">
+      <stop offset="0" stop-color="#0E2A5C"/>
+      <stop offset="0.55" stop-color="#081634"/>
+      <stop offset="1" stop-color="#02050D"/>
+    </radialGradient>
+    <!-- metal prateado do H -->
+    <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.38" stop-color="#C9D3E0"/>
+      <stop offset="0.52" stop-color="#7D8A9C"/>
+      <stop offset="0.66" stop-color="#E4EAF2"/>
+      <stop offset="1" stop-color="#8C98AA"/>
+    </linearGradient>
+    <linearGradient id="metalEdge" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#3B4656" stop-opacity="0.9"/>
+    </linearGradient>
+    <!-- órbita: azul elétrico → ciano -->
+    <linearGradient id="orbit" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#1F6BFF" stop-opacity="0"/>
+      <stop offset="0.25" stop-color="#1F6BFF"/>
+      <stop offset="0.7" stop-color="#2FD8FF"/>
+      <stop offset="1" stop-color="#BFF6FF"/>
+    </linearGradient>
+    <linearGradient id="wifi" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#1F8BFF"/>
+      <stop offset="1" stop-color="#5FE6FF"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="7" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  <linearGradient id="silverText" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.5" stop-color="#C3CDDA"/><stop offset="0.56" stop-color="#7F8B9D"/><stop offset="1" stop-color="#E6ECF3"/></linearGradient><linearGradient id="blueText" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1F6BFF"/><stop offset="1" stop-color="#2FD8FF"/></linearGradient></defs><rect width="1600" height="560" fill="#02050D"/><g transform="translate(40 24)"><g transform="translate(0 0)"><rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="4" y="4" width="504" height="504" rx="108" fill="none" stroke="#2F7BFF" stroke-opacity="0.35" stroke-width="3"/>
+
+  <!-- órbita atrás do H -->
+  <path d="M 92 352 C 40 300 120 214 262 186 C 396 160 486 196 430 262" fill="none"
+        stroke="url(#orbit)" stroke-width="16" stroke-linecap="round" filter="url(#glow)" opacity="0.9"/>
+
+  <!-- H prateado itálico -->
+  <g transform="translate(256 290) skewX(-14) translate(-256 -290)">
+    <path d="M 150 168 h 62 v 92 h 88 v -92 h 62 v 244 h -62 v -98 h -88 v 98 h -62 z"
+          fill="url(#metal)" stroke="url(#metalEdge)" stroke-width="4" stroke-linejoin="round"/>
+    <!-- brilho no topo -->
+    <path d="M 154 172 h 54 v 10 h -54 z M 304 172 h 54 v 10 h -54 z" fill="#FFFFFF" opacity="0.55"/>
+  </g>
+
+  <!-- órbita na frente do H (fecha o anel) -->
+  <path d="M 430 262 C 380 330 250 372 130 368" fill="none"
+        stroke="url(#orbit)" stroke-width="16" stroke-linecap="round" filter="url(#glow)"/>
+
+  <!-- sinal Wi-Fi -->
+  <g fill="none" stroke="url(#wifi)" stroke-linecap="round" filter="url(#glow)">
+    <path d="M 214 118 A 62 62 0 0 1 318 118" stroke-width="14"/>
+    <path d="M 236 140 A 32 32 0 0 1 296 140" stroke-width="14"/>
+  </g>
+  <circle cx="266" cy="160" r="10" fill="#5FE6FF" filter="url(#glow)"/>
+</g></g><g font-family="Arial Black, Arial, sans-serif" font-weight="900" font-style="italic"><text x="600" y="270" font-size="180" textLength="950" lengthAdjust="spacingAndGlyphs" fill="url(#silverText)" stroke="#3B4656" stroke-width="2" letter-spacing="4">HUNTTER</text><text x="606" y="430" font-size="150" textLength="944" lengthAdjust="spacingAndGlyphs" fill="url(#blueText)" filter="url(#glow)" letter-spacing="10">CONNECT</text></g><text x="612" y="505" textLength="936" lengthAdjust="spacing" font-family="Segoe UI, Arial, sans-serif" font-size="40" fill="#AEBED5" letter-spacing="14">CONECTANDO SEU MUNDO</text></svg>

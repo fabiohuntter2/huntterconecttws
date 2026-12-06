@@ -11,8 +11,20 @@ android {
         applicationId = "com.fabiohuntter.huntterconnect"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.2.1"
+        versionCode = 7
+        versionName = "0.4.0"
+    }
+
+    // Chave FIXA de teste (debug): permite instalar uma versao por cima da outra.
+    // Nao e a chave de publicacao na Play Store, que sera outra e secreta.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = rootProject.file("signing/huntter-debug.p12")
+            storeType = "pkcs12"
+            storePassword = "android"
+            keyAlias = "huntterdebug"
+            keyPassword = "android"
+        }
     }
 
     compileOptions {
