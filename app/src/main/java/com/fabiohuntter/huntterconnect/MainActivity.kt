@@ -27,12 +27,13 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import com.fabiohuntter.huntter.core.Protocol
 import com.fabiohuntter.huntterconnect.ui.HuntterUi
 
 class MainActivity : Activity() {
     companion object {
         const val ACTION_OPEN_MEDIA_OUTPUT = "com.fabiohuntter.huntterconnect.OPEN_MEDIA_OUTPUT"
-        private const val VERSION = "v0.4.0"
+        private const val VERSION = "v0.4.1"
         private const val TAB_HOME = 0
         private const val TAB_DEVICES = 1
         private const val TAB_SETTINGS = 2
@@ -341,7 +342,7 @@ class MainActivity : Activity() {
         infoPanel(R.drawable.ic_headset, "Duas caixas (Samsung)", "Guia do Dual Audio, para tocar em duas caixas Bluetooth de qualquer marca.")
         infoPanel(R.drawable.ic_tune, "Atalhos do Android", "Bluetooth, Wi-Fi, rede, configurações e apps de música.")
         sectionLabel("EM DESENVOLVIMENTO")
-        infoPanel(R.drawable.ic_link, "HUNTTER Link e Protocolo HUNTTER", "Som em caixas de qualquer marca, em qualquer celular, com comunicação segura entre equipamentos HUNTTER.", inDevelopment = true)
+        infoPanel(R.drawable.ic_link, "HUNTTER Link e Protocolo HUNTTER", "Som em caixas de qualquer marca, em qualquer celular, com comunicação segura entre equipamentos HUNTTER. Módulo core com o quadro do protocolo v${Protocol.VERSION} já incluído; pareamento e comandos ainda não.", inDevelopment = true)
         infoPanel(R.drawable.ic_studio, "MIDI, OBS Studio, USB e Automações", "Módulos futuros do HUNTTER STUDIO e HUNTTER CONTROL.", inDevelopment = true)
         footer()
     }
