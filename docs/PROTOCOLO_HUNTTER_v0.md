@@ -198,9 +198,7 @@ Todos precisam passar, com a implementação no app e no ESP32 reais:
 
 Áudio e sincronização · atualização de firmware (OTA assinada) · USB · grupos de Nodes · nuvem · contas de usuário. Cada um terá o seu documento, quando a etapa chegar.
 
-## 12. Decisões que preciso de você
+## 12. Decisões
 
-1. **Código de pareamento no Node sem tela** (§6, passo 5): para o protótipo com ESP32 DevKit, sugiro **botão físico de confirmação + LED** (o usuário aperta o botão da placa quando o app mostrar o código e o LED piscar). Aceita?
-2. **Limite de 8 Controllers por Node** e **modo de pareamento de 120 s**: valores ok?
-
-Sem essas duas respostas, o resto da especificação não muda; elas só travam a Etapa 3 (firmware).
+1. **Confirmação do pareamento no Node sem tela: ACEITA por Fabio Huntter (06/12/2026).** No protótipo (ESP32 DevKit), o app mostra o código, o LED do Node pisca e o usuário aperta o **botão físico da placa** para confirmar. Isso garante presença física, mas é mais fraco que comparar um código nos dois lados; para produto, reavaliar (display, ou chave de pareamento por unidade).
+2. **Limites (8 Controllers por Node, modo de pareamento de 120 s): valores propostos, sem objeção até agora.** Ficam como padrão do v0 e podem ser ajustados por teste.
