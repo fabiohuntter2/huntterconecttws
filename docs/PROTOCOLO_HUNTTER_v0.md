@@ -163,6 +163,20 @@ O corpo (já decifrado) de `COMMAND`/`RESPONSE`/`EVENT` tem o formato:
 
 Resposta de erro **nunca revela** por que a autenticação falhou além do código.
 
+### 8.4 Formato exato das respostas e dos dados (fechado ao implementar o `:core`)
+
+Inteiros em little-endian. O corpo do `RESPONSE` é `id (2) · operação (2) · status (1) · dados`. `status` = 0x00 quando deu certo; senão, um código de erro da tabela 8.3 e **sem dados**.
+
+| Operação | Argumentos do `COMMAND` | Dados do `RESPONSE` (status 0) |
+|---|---|---|
+| `GET_INFO` | nenhum | `versão do protocolo (1)` · `firmware major (1), minor (1), patch (1)` · `capacidades (4, máscara de bits)` · `tamanho do modelo (1)` · `modelo (UTF-8, até 32 bytes)` |
+| `GET_STATE` | nenhum | `uptime_s (4)` · `led (1)` · `pairing_mode (1)` · `paired_count (1)` |
+| `SET_LED` | `valor (1)`: 0 ou 1 | nenhum |
+| `PING` | `eco (4)` | os mesmos 4 bytes |
+| `FORGET_PAIRING` | `device_id (16)` | nenhum |
+
+Argumentos com tamanho ou valor fora do esperado geram erro `0x07`; operação desconhecida gera `0x06`.
+
 ## 9. Escolhas criptográficas e riscos de implementação
 
 | Função | Escolha | Observação |
