@@ -2,6 +2,7 @@ package com.fabiohuntter.huntterconnect
 
 import android.Manifest
 import android.app.Activity
+import android.app.AlertDialog
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
@@ -76,7 +77,7 @@ class MainActivity : Activity() {
         super.onResume()
         if (pendingMediaOutput) {
             pendingMediaOutput = false
-            window.decorView.post { openMediaOutput() }
+            window.decorView.post { showAudioOutput() }
         }
     }
 
@@ -105,7 +106,7 @@ class MainActivity : Activity() {
             addView(label("Localize dispositivos próximos, consulte os pareados e abra os controles de áudio do celular.", 12, muted, false).apply { setPadding(0, dp(7), 0, dp(12)) })
             actionButton("PROCURAR DISPOSITIVOS") { beginScan() }
             actionButton("DISPOSITIVOS PAREADOS") { showPairedDevices() }
-            actionButton("SAÍDA DE ÁUDIO / DUAL AUDIO") { openMediaOutput() }
+            actionButton("SAÍDA DE ÁUDIO / DUAL AUDIO") { showAudioOutput() }
         })
         section("FERRAMENTAS")
         root.addView(card {
@@ -139,7 +140,7 @@ class MainActivity : Activity() {
         section("DISPOSITIVOS ENCONTRADOS")
         results = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(results, matchWrap())
-        root.addView(label("HUNTTER CONNECT  •  ANDROID  •  v0.2.1", 10, Color.GRAY, false).apply { setPadding(0, dp(22), 0, 0) })
+        root.addView(label("HUNTTER CONNECT  •  ANDROID  •  v0.2.2", 10, Color.GRAY, false).apply { setPadding(0, dp(22), 0, 0) })
         setContentView(page)
     }
 
@@ -231,6 +232,28 @@ class MainActivity : Activity() {
      * Android 14+ usa a função oficial; Android 12/13 avisa a SystemUI; Android 11 abre o painel antigo.
      * Se nada funcionar, abre as configurações de Bluetooth.
      */
+    /**
+     * Samsung: o painel com Dual Audio (marcar duas caixas) fica no painel rápido da Samsung
+     * e não tem comando público para outro app abrir. Por isso mostramos o passo a passo.
+     * Outras marcas: abre direto o painel de saída do Android.
+     */
+    private fun showAudioOutput() {
+        if (!Build.MANUFACTURER.equals("samsung", ignoreCase = true)) { openMediaOutput(); return }
+        AlertDialog.Builder(this)
+            .setTitle("Som em duas caixas (Dual Audio)")
+            .setMessage(
+                "1. Deixe as duas caixas Bluetooth conectadas ao celular.\n" +
+                "2. Toque uma música (Spotify, YouTube…) com o som fora do silencioso.\n" +
+                "3. Puxe o painel do topo da tela para baixo.\n" +
+                "4. No cartão da música, toque no ícone de saída de áudio (alto-falante).\n" +
+                "5. Marque as duas caixas.\n\n" +
+                "Funciona com até duas caixas Bluetooth, de qualquer marca."
+            )
+            .setPositiveButton("Entendi", null)
+            .setNeutralButton("Abrir Bluetooth") { _, _ -> openSetting(Settings.ACTION_BLUETOOTH_SETTINGS, "Bluetooth") }
+            .show()
+    }
+
     private fun openMediaOutput() {
         val opened = try {
             (Build.VERSION.SDK_INT >= 34 && MediaRouter2.getInstance(this).showSystemOutputSwitcher()) ||
