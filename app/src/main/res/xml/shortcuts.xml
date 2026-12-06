@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="saida_de_midia"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_media_output_short"
+        android:shortcutLongLabel="@string/shortcut_media_output_long">
+        <intent
+            android:action="com.fabiohuntter.huntterconnect.OPEN_MEDIA_OUTPUT"
+            android:targetPackage="com.fabiohuntter.huntterconnect"
+            android:targetClass="com.fabiohuntter.huntterconnect.MainActivity" />
+    </shortcut>
+</shortcuts>
