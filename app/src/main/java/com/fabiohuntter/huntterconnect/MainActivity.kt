@@ -33,7 +33,7 @@ import com.fabiohuntter.huntterconnect.ui.HuntterUi
 class MainActivity : Activity() {
     companion object {
         const val ACTION_OPEN_MEDIA_OUTPUT = "com.fabiohuntter.huntterconnect.OPEN_MEDIA_OUTPUT"
-        private const val VERSION = "v0.4.1"
+        private const val VERSION = "v0.4.2"
         private const val TAB_HOME = 0
         private const val TAB_DEVICES = 1
         private const val TAB_SETTINGS = 2
