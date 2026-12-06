@@ -140,7 +140,7 @@ class MainActivity : Activity() {
         section("DISPOSITIVOS ENCONTRADOS")
         results = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         root.addView(results, matchWrap())
-        root.addView(label("HUNTTER CONNECT  •  ANDROID  •  v0.2.2", 10, Color.GRAY, false).apply { setPadding(0, dp(22), 0, 0) })
+        root.addView(label("HUNTTER CONNECT  •  ANDROID  •  v0.2.3", 10, Color.GRAY, false).apply { setPadding(0, dp(22), 0, 0) })
         setContentView(page)
     }
 
