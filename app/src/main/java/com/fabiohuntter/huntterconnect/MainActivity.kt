@@ -272,7 +272,7 @@ class MainActivity : Activity() {
         layoutParams = params
     }
 
-    private fun actionButton(title: String, action: () -> Unit) {
+    private fun LinearLayout.actionButton(title: String, action: () -> Unit) {
         addButton(title, action)
     }
 
