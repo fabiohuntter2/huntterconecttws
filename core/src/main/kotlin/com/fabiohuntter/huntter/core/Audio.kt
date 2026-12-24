@@ -260,5 +260,11 @@ class AudioFanout(private val clock: Clock, private val leadUs: Long = 700_000) 
         }
     }
 
+    /** Espera soar o que ja foi agendado, com folga para caixas atrasadas na calibracao. */
+    fun drain() {
+        val wait = nextPlayUs + Command.MAX_ADVANCE_MS * 1000L - clock.nowUs()
+        if (wait > 0) Thread.sleep(wait / 1000)
+    }
+
     override fun close() = setTargets(emptyList())
 }

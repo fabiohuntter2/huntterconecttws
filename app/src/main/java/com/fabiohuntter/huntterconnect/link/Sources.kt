@@ -36,7 +36,7 @@ abstract class AudioSource(name: String) {
 
     fun start(out: AudioFanout) {
         worker = thread(name = threadName, isDaemon = true) {
-            val error = try { run(out); null } catch (e: Exception) { e.message ?: e.javaClass.simpleName }
+            val error = try { run(out); if (running) out.drain(); null } catch (e: Exception) { e.message ?: e.javaClass.simpleName }
             if (running) onEnd(error)
         }
     }

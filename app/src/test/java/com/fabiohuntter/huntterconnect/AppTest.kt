@@ -1,5 +1,9 @@
 package com.fabiohuntter.huntterconnect
 
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothManager
+import android.content.Intent
+import android.os.Looper
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -41,6 +45,7 @@ import org.junit.Rule as JUnitRule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 
 /** O Android Keystore nao existe no computador; aqui basta ida e volta. */
 class TestApp : HuntterApp() {
@@ -152,6 +157,21 @@ class AppTest {
         rule.onNodeWithText("Cancelar").performScrollTo().performClick()
         rule.onNodeWithText("Aparelhos").performClick(); shot("aparelhos")
         rule.onNodeWithText("Ajustes").performClick(); shot("ajustes")
+    }
+
+    @Test fun `desconexao de quem ja estava conectado dispara a automacao uma vez`() {
+        val app = rule.activity.application
+        shadowOf(app).grantPermissions(android.Manifest.permission.BLUETOOTH_CONNECT, android.Manifest.permission.BLUETOOTH_SCAN)
+        val device = app.getSystemService(BluetoothManager::class.java).adapter.getRemoteDevice("00:11:22:33:AA:BB")
+        shadowOf(device).setName("JBL Flip 6")
+        hub.automations.put(Rule("2", "Baixar", Trigger.BLUETOOTH_DISCONNECTED, "JBL Flip 6", Action.LINK_VOLUME, "33"))
+        fun volume() = hub.controller.outputs.value.first { it.isLocal }.volume
+        fun disconnect() { app.sendBroadcast(Intent(BluetoothDevice.ACTION_ACL_DISCONNECTED).putExtra(BluetoothDevice.EXTRA_DEVICE, device)); shadowOf(Looper.getMainLooper()).idle() }
+        disconnect()
+        assertEquals(33, volume())
+        hub.controller.setVolume(Store.LOCAL, 80, final = true)
+        disconnect() // aviso repetido, sem nova conexao
+        assertEquals(80, volume())
     }
 
     @Test fun `identidade e regras continuam depois de reabrir`() {

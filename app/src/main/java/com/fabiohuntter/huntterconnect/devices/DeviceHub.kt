@@ -43,6 +43,8 @@ class DeviceHub(private val context: Context, private val onBluetooth: (connecte
     private val usb = context.getSystemService(Context.USB_SERVICE) as? UsbManager
     private val handler = Handler(Looper.getMainLooper())
     private val connected = HashSet<String>()
+    /** Aparelhos de que ja recebemos algum aviso: o primeiro pode ser a desconexao de quem ja estava conectado. */
+    private val seen = HashSet<String>()
     /** Caixas e fones que ja estavam conectados antes de o app abrir. */
     private var a2dp: BluetoothProfile? = null
     private val _state = MutableStateFlow(DevicesState())
@@ -56,7 +58,9 @@ class DeviceHub(private val context: Context, private val onBluetooth: (connecte
                 BluetoothDevice.ACTION_FOUND -> device?.let { found(it, intent.getShortExtra(BluetoothDevice.EXTRA_RSSI, Short.MIN_VALUE).toInt().takeIf { r -> r > -200 }, null) }
                 BluetoothDevice.ACTION_ACL_CONNECTED, BluetoothDevice.ACTION_ACL_DISCONNECTED -> if (device != null) {
                     val on = intent.action == BluetoothDevice.ACTION_ACL_CONNECTED
-                    if (if (on) connected.add(device.address) else connected.remove(device.address)) runCatching { device.name }.getOrNull()?.let { onBluetooth(on, it) }
+                    val first = seen.add(device.address)
+                    val changed = if (on) connected.add(device.address) else connected.remove(device.address) || first
+                    if (changed) runCatching { device.name }.getOrNull()?.let { onBluetooth(on, it) }
                     refresh()
                 }
                 else -> refresh()

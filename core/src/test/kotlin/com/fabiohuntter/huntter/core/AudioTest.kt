@@ -78,6 +78,16 @@ class AudioTest {
         assertTrue(abs(speaker.clicks.single() - (t0 - 100_000)) < 6_000)
     }
 
+    @Test fun `drain espera o ultimo bloco soar`() {
+        var last = 0L
+        val target = object : AudioTarget { override fun send(playAtUs: Long, pcm: ByteArray) { last = playAtUs }; override fun close() {} }
+        val fanout = AudioFanout(Clock.SYSTEM, leadUs = 300_000).apply { setTargets(listOf(target)) }
+        repeat(3) { fanout.push(ByteArray(AudioFormat48.BLOCK_BYTES), live = false) }
+        assertTrue(Clock.SYSTEM.nowUs() < last)
+        fanout.drain()
+        assertTrue(Clock.SYSTEM.nowUs() >= last + AudioFormat48.BLOCK_US)
+    }
+
     @Test fun `conversor muda taxa e canais sem perder o tom`() {
         val rate = 44_100; val mono = ByteArray(rate * 2)
         for (i in 0 until rate) { val v = (sin(2 * PI * 440 * i / rate) * 12000).toInt(); mono[2 * i] = v.toByte(); mono[2 * i + 1] = (v shr 8).toByte() }
