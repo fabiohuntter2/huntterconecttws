@@ -4,5 +4,5 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "HUNTTER-CONNECT-Android"
-include(":app")
+//include(":app")
 include(":core")
