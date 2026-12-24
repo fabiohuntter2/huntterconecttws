@@ -61,6 +61,18 @@ Cuidado na compra: anúncios de "ESP32-S3 N16R8" aparecem junto nas buscas, mas 
 
 Toda etapa termina com o APK instalado no celular do Fabio para teste.
 
+## Atualização de 24/12/2026: um celular também pode ser o Link
+
+A versão 1.0.0 tem o **Modo Link**: um segundo Android com o app recebe o som pelo Wi-Fi e toca na caixa ligada a ele. As etapas 2 a 5 passam a existir em software, sem esperar a placa. O próprio celular central também é um destino, então **dois celulares bastam para duas caixas**.
+
+| Etapa | Situação |
+|---|---|
+| 1, 6 (ESP32 e atualização de firmware) | Pendentes: exigem a placa na mão |
+| 2 (sincronia) | Pronta e testada em simulação; falta medir com caixas reais |
+| 3 (protocolo e pareamento) | Pronta |
+| 4 (escolher destinos, volume, calibração) | Pronta |
+| 5 (som de outros apps) | Pronta (Android 10+); depende de o app de origem permitir |
+
 ## Fontes consultadas
 
 - squeezelite-esp32 (exige WROVER com PSRAM; saída para caixa Bluetooth): https://github.com/sle118/squeezelite-esp32

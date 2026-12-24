@@ -14,7 +14,11 @@ object Protocol {
     const val VERSION = 0
     const val HEADER_SIZE = 4
     const val MAX_BODY = 1024
+    /** Somente o quadro AUDIO pode ser maior (20 ms de PCM 48 kHz estereo + cabecalhos). */
+    const val MAX_AUDIO_BODY = 4096
     const val TAG_SIZE = 16
+
+    fun maxBody(type: FrameType) = if (type == FrameType.AUDIO) MAX_AUDIO_BODY else MAX_BODY
 }
 
 /** Tipos de quadro (secao 5.1). */
@@ -24,15 +28,17 @@ enum class FrameType(val code: Int) {
     PAIR_RESPONSE(0x03),
     PAIR_CONFIRM(0x04),
     PAIR_RESULT(0x05),
+    PAIR_REVEAL(0x06),
     SESSION_INIT(0x10),
     SESSION_ACCEPT(0x11),
     COMMAND(0x20),
     RESPONSE(0x21),
     EVENT(0x22),
+    AUDIO(0x30),
     ERROR(0x7F);
 
     /** Somente as mensagens da sessao segura levam o selo de 16 bytes no fim. */
-    val hasTag: Boolean get() = this == COMMAND || this == RESPONSE || this == EVENT
+    val hasTag: Boolean get() = this == COMMAND || this == RESPONSE || this == EVENT || this == AUDIO
 
     companion object {
         fun fromCode(code: Int): FrameType? = entries.firstOrNull { it.code == code }
@@ -49,7 +55,8 @@ enum class ErrorCode(val code: Int) {
     UNKNOWN_OPERATION(0x06),
     INVALID_ARGUMENTS(0x07),
     NOT_PAIRING(0x08),
-    PAIRED_LIMIT(0x09);
+    PAIRED_LIMIT(0x09),
+    REJECTED(0x0A);
 
     companion object {
         fun fromCode(code: Int): ErrorCode? = entries.firstOrNull { it.code == code }
@@ -61,7 +68,7 @@ class FrameException(val error: ErrorCode, message: String) : Exception(message)
 
 class Frame(val type: FrameType, val body: ByteArray, val tag: ByteArray? = null) {
     init {
-        require(body.size <= Protocol.MAX_BODY) { "corpo maior que ${Protocol.MAX_BODY} bytes" }
+        require(body.size <= Protocol.maxBody(type)) { "corpo maior que ${Protocol.maxBody(type)} bytes" }
         if (type.hasTag) require(tag != null && tag.size == Protocol.TAG_SIZE) { "$type exige selo de ${Protocol.TAG_SIZE} bytes" }
         else require(tag == null) { "$type nao leva selo" }
     }
@@ -99,7 +106,7 @@ class Frame(val type: FrameType, val body: ByteArray, val tag: ByteArray? = null
             val typeCode = data[offset + 1].toInt() and 0xFF
             val type = FrameType.fromCode(typeCode) ?: throw FrameException(ErrorCode.INVALID_FRAME, "tipo 0x%02X invalido".format(typeCode))
             val bodySize = (data[offset + 2].toInt() and 0xFF) or ((data[offset + 3].toInt() and 0xFF) shl 8)
-            if (bodySize > Protocol.MAX_BODY) throw FrameException(ErrorCode.INVALID_FRAME, "corpo de $bodySize bytes excede o limite")
+            if (bodySize > Protocol.maxBody(type)) throw FrameException(ErrorCode.INVALID_FRAME, "corpo de $bodySize bytes excede o limite")
             val tagSize = if (type.hasTag) Protocol.TAG_SIZE else 0
             val total = Protocol.HEADER_SIZE + bodySize + tagSize
             if (length < total) return null
