@@ -78,7 +78,9 @@ class LinkTest {
     @Test fun `modo de pareamento expira em 120 segundos`() {
         var now = 0L
         val s = server(FakeNode(), clock = { now })
-        s.allowPairing(); now = 119_000_000; assertTrue(s.pairingMode)
+        assertEquals(0, s.pairingSecondsLeft)
+        s.allowPairing(); assertEquals(120, s.pairingSecondsLeft)
+        now = 119_000_000; assertTrue(s.pairingMode)
         now = 120_000_000
         assertEquals(ErrorCode.NOT_PAIRING, error { NodeClient(Identity.generate(), "x").pair("127.0.0.1", s.port) { _, _ -> true } })
     }

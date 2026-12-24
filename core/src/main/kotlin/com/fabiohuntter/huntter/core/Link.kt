@@ -88,7 +88,7 @@ class NodeServer(
 
     val port: Int get() = server?.localPort ?: -1
     val pairingMode: Boolean get() = clock.nowUs() < pairingUntilUs
-    val pairingSecondsLeft: Int get() = ((pairingUntilUs - clock.nowUs()).coerceAtLeast(0) / 1_000_000).toInt()
+    val pairingSecondsLeft: Int get() = if (pairingMode) ((pairingUntilUs - clock.nowUs() + 999_999) / 1_000_000).toInt() else 0
 
     fun allowPairing(seconds: Int = PAIRING_SECONDS) { pairingUntilUs = clock.nowUs() + seconds * 1_000_000L }
     fun stopPairing() { pairingUntilUs = Long.MIN_VALUE }

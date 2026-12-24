@@ -1,9 +1,9 @@
 # Protocolo HUNTTER v0: especificação
 
-Status: **rascunho para aprovação** · Data: 06/12/2026
-Escopo: só o necessário para o primeiro objetivo (dois dispositivos HUNTTER se identificam, o usuário autoriza, trocam mensagens autenticadas, um envia comandos e recebe confirmação e estado). **Não inclui áudio**: o transporte de áudio é a Etapa 6 e terá documento próprio.
+Status: **implementado em Kotlin (`:core`) e no app; firmware ESP32 pendente** · Criado em 06/12/2026, revisado em 24/12/2026
+Escopo: só o necessário para o primeiro objetivo (dois dispositivos HUNTTER se identificam, o usuário autoriza, trocam mensagens autenticadas, um envia comandos e recebe confirmação e estado). O áudio foi acrescentado na versão 1.0.0 do app (§13).
 
-Nada aqui está implementado ainda. Cada decisão marcada como **[A VALIDAR]** precisa ser confirmada na implementação, antes de ser dada como certa.
+A §13 descreve o que a implementação fechou ou mudou em relação ao rascunho; onde houver diferença, **vale a §13**. Os itens **[A VALIDAR]** restantes dependem do ESP32.
 
 ---
 
@@ -216,3 +216,54 @@ Todos precisam passar, com a implementação no app e no ESP32 reais:
 
 1. **Confirmação do pareamento no Node sem tela: ACEITA por Fabio Huntter (06/12/2026).** No protótipo (ESP32 DevKit), o app mostra o código, o LED do Node pisca e o usuário aperta o **botão físico da placa** para confirmar. Isso garante presença física, mas é mais fraco que comparar um código nos dois lados; para produto, reavaliar (display, ou chave de pareamento por unidade).
 2. **Limites (8 Controllers por Node, modo de pareamento de 120 s): valores propostos, sem objeção até agora.** Ficam como padrão do v0 e podem ser ajustados por teste.
+
+## 13. Formato fechado na implementação (24/12/2026)
+
+`tools/vetores_v0.py` é uma segunda implementação independente. Ela gera `core/src/test/resources/vetores-v0.txt`, que o `:core` confere a cada build. O firmware precisa reproduzir os mesmos bytes.
+
+**Notação:** `|` é concatenação; `nome` = tamanho (1) + UTF-8 (até 32 bytes).
+
+### 13.1 Correção de segurança no pareamento
+O rascunho deixava um atacante no meio da conversa testar chaves até obter o mesmo código de 6 dígitos nos dois lados (cerca de 1 milhão de tentativas, viável em segundos). Agora o Controller **se compromete com o seu nonce antes de ver o do Node**, e o atacante só tem uma chance em um milhão por tentativa. Além disso, cada abertura do modo de pareamento aceita **uma única tentativa**.
+
+| Ordem | Quadro | Corpo |
+|---|---|---|
+| 1 | `HELLO` (Node) | `device_id (16)` · `flags (1; bit 0 = aceitando pareamento)` · `nome` |
+| 2 | `PAIR_REQUEST` | `identidade (32)` · `efêmera (32)` · `compromisso (32)` · `nome` |
+| 3 | `PAIR_RESPONSE` | `identidade (32)` · `efêmera (32)` · `nonce (16)` · `nome` |
+| 4 | `PAIR_REVEAL` (0x06, novo) | `nonce do Controller (16)` |
+| 5 | `PAIR_CONFIRM` (Controller, depois Node) | `HMAC-SHA256 (32)` |
+| 6 | `PAIR_RESULT` | `0` ou código de erro (1) |
+
+- `compromisso = SHA256("HUNTTER v0 commit" | nonce | identidade | efêmera)`
+- `conversa = SHA256(SHA256(corpo 2) | SHA256(corpo 3) | nonce do Controller)`
+- `okm = HKDF-SHA256(X25519, salt = conversa, info = "HUNTTER v0 pair", 72 bytes)`
+- código = `okm[0..8]` como inteiro sem sinal, módulo 1.000.000; chave do selo do Controller = `okm[8..40]`; do Node = `okm[40..72]`; selo = `HMAC(chave, conversa)`.
+
+### 13.2 Sessão
+- `SESSION_INIT` = `device_id (16)` · `efêmera (32)` · `nonce (16)` · `assinatura (64)` de `"HUNTTER v0 session init" | device_id | efêmera | nonce | device_id do Node`
+- `SESSION_ACCEPT` = `efêmera (32)` · `nonce (16)` · `assinatura (64)` de `"HUNTTER v0 session accept" | SHA256(corpo do INIT) | efêmera | nonce | device_id do Node`
+- `HKDF(X25519, salt = nonce C | nonce N, info = "HUNTTER v0 session" | SHA256(INIT | ACCEPT), 64)`: 32 bytes Controller→Node, 32 bytes Node→Controller.
+- O corpo cifrado começa com o **contador (8)**, em claro e autenticado; o nonce do ChaCha20-Poly1305 é `4 zeros | contador`. É isso que permite responder `0x05` a uma repetição.
+- `FORGET_PAIRING` só remove o próprio Controller. Os outros são removidos no Node. A revogação derruba sessões já abertas.
+- Novo erro `0x0A`: recusado pelo usuário.
+
+### 13.3 Transporte
+TCP, porta 47800 (ou outra livre), anunciado por mDNS como `_huntter._tcp`, com `id` (device_id) e `v=0`. A descoberta por Wi-Fi substitui o BLE nesta versão, porque o áudio já exige Wi-Fi. O BLE continua reservado para configurar o Wi-Fi do ESP32.
+
+### 13.4 Áudio
+PCM 16 bits, 48 kHz, estéreo, blocos de 20 ms. Quadro `AUDIO` (0x30, cifrado, até 4096 bytes): `tocar_em (8, µs no relógio do Node)` · `PCM`.
+
+| Código | Operação | Argumentos | Resposta |
+|---|---|---|---|
+| 0x0030 | `AUDIO_START` | nenhum | `OK`; esta sessão passa a ser a dona do áudio |
+| 0x0031 | `AUDIO_STOP` | nenhum | `OK` |
+| 0x0032 | `SET_VOLUME` | `0 a 100 (1)` | `OK` |
+| 0x0033 | `SET_DELAY` | `ms a adiantar (2, com sinal, -500 a 500)` | `OK` |
+| 0x0034 | `TIME_SYNC` | nenhum | `recebido (8)` · `respondido (8)`, em µs |
+| 0x0035 | `GET_AUDIO` | nenhum | `tocando (1)` · `volume (1)` · `ajuste (2)` · `blocos atrasados (4)` · `erro de sincronia µs (4)` · `caixa (nome)` |
+
+O Controller mede a diferença de relógio (como no NTP, usando a medida de menor ida e volta) e marca cada bloco com o instante de tocar. O Node corrige desvios pequenos esticando o som em até 0,5%, e os grandes de uma vez.
+
+### 13.5 Critérios de aceite (§10)
+Os itens 2 a 7 e 9 têm teste automático (`LinkTest`, `CryptoTest`), com rede TCP real entre as duas pontas em Kotlin. O item 1 é atendido por mDNS e precisa de teste em Wi-Fi real. O item 8 está pronto do lado Kotlin/Python; falta o C do ESP32. **Continua valendo:** antes de vender um produto, contratar revisão por especialista em criptografia.

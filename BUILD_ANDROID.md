@@ -1,8 +1,15 @@
-# Android build
+# Compilar o app
 
-GitHub Actions compiles the debug APK automatically. Open Actions, select the latest Android APK run, and download the HUNTTER-CONNECT-Android-APK artifact after it succeeds.
+Requisitos: JDK 21 e Android SDK. O Gradle Wrapper baixa o resto.
 
-This debug APK is for testing; Play Store release requires a separately configured signing key and device testing.
+```
+./gradlew :app:assembleDebug        # APK de teste
+./gradlew :core:test                # protocolo, criptografia, sincronia, OBS, MIDI
+./gradlew :app:testDebugUnitTest    # telas (imagens em app/build/telas)
+./gradlew :app:connectedDebugAndroidTest   # num celular ou emulador
+```
+
+O GitHub Actions faz tudo isso a cada Pull Request. O APK fica em Actions > execução concluída > Artifacts.
 
 ## Assinatura das versões de teste
 
@@ -10,7 +17,11 @@ As versões de teste (debug) são assinadas com uma chave fixa, `signing/huntter
 
 Essa chave é pública e serve **somente para testes**. A publicação na Play Store vai usar outra chave, secreta, que nunca deve ser enviada ao repositório.
 
+## Assinatura de publicação
+
+`./gradlew :app:bundleRelease` assina com a sua chave quando estas variáveis existem: `HUNTTER_KEYSTORE` (caminho), `HUNTTER_KEYSTORE_PASSWORD`, `HUNTTER_KEY_ALIAS` e `HUNTTER_KEY_PASSWORD`. Sem elas, o pacote sai sem assinatura. Guarde a chave fora do repositório e com cópia de segurança.
+
 ## Módulos
 
-- `:app`: o aplicativo Android (telas, Bluetooth, atalhos).
-- `:core`: HUNTTER CORE, em Kotlin puro, sem Android. Hoje contém o **quadro do Protocolo HUNTTER v0** (`docs/PROTOCOLO_HUNTTER_v0.md`, seção 5) e seus testes. O CI roda `gradle :core:test` antes de gerar o APK.
+- `:app`: telas (Compose), serviço de som, Bluetooth, MIDI, USB.
+- `:core`: Kotlin puro, sem Android: protocolo, sessão segura, sincronia de áudio, cliente do OBS, MIDI e regras de automação.
